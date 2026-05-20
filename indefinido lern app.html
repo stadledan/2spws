@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>El Indefinido – Lern & Quiz App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:    #C8352A;
+  --red2:   #E8453A;
+  --navy:   #1A2744;
+  --navy2:  #243660;
+  --cream:  #FFF8F2;
+  --gold:   #F5C53F;
+  --mint:   #2DBB6E;
+  --mintl:  #D5F5E3;
+  --coral:  #FDECEA;
+  --slate:  #64748B;
+  --light:  #F1F5F9;
+  --white:  #FFFFFF;
+  --r: 14px;
+  --shadow: 0 4px 24px rgba(26,39,68,.13);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+.top-bar {
+  background: var(--navy);
+  padding: 14px 16px 0;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.app-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  color: var(--gold);
+  letter-spacing: -.01em;
+  margin-bottom: 12px;
+}
+.tab-bar {
+  display: flex; gap: 4px;
+}
+.tab {
+  flex: 1; padding: 10px 4px; border: none; border-radius: 10px 10px 0 0;
+  font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 600;
+  cursor: pointer; transition: all .2s; letter-spacing: .02em;
+  background: transparent; color: rgba(255,255,255,.4);
+}
+.tab.active { background: var(--cream); color: var(--navy); }
+
+/* ── CONTENT ── */
+.page { display: none; }
+.page.active { display: block; }
+
+.content { padding: 18px 16px 100px; max-width: 480px; margin: 0 auto; }
+
+/* ── LERNEN ── */
+.mode-selector {
+  display: flex; gap: 8px; margin-bottom: 20px;
+}
+.mode-btn {
+  flex: 1; padding: 10px 8px;
+  background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.1);
+  border-radius: 10px; color: rgba(255,255,255,.6); font-size: .8rem;
+  font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer;
+  transition: all .2s; text-align: center;
+}
+.mode-btn.active {
+  background: var(--red); border-color: var(--red); color: white;
+}
+
+.section-label {
+  font-family: 'Syne', sans-serif; font-size: .7rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+
+/* ── VERB CARD ── */
+.verb-card {
+  background: var(--cream); border-radius: var(--r); margin-bottom: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.verb-card-header {
+  background: var(--red); padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.verb-name {
+  font-family: 'Syne', sans-serif; font-size: 1.4rem; color: white;
+}
+.verb-translation {
+  font-size: .82rem; color: rgba(255,255,255,.75); font-style: italic;
+}
+.verb-type-badge {
+  background: rgba(255,255,255,.2); color: white;
+  font-size: .7rem; font-weight: 700; padding: 4px 10px;
+  border-radius: 20px; letter-spacing: .06em; text-transform: uppercase;
+}
+.conj-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.conj-cell {
+  padding: 11px 14px; border-bottom: 1px solid rgba(26,39,68,.08);
+  border-right: 1px solid rgba(26,39,68,.08);
+}
+.conj-cell:nth-child(even) { border-right: none; }
+.conj-cell:nth-last-child(-n+2) { border-bottom: none; }
+.pronoun {
+  font-size: .72rem; color: var(--slate); font-weight: 500; margin-bottom: 2px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.form {
+  font-size: 1.05rem; font-weight: 600; color: var(--navy);
+}
+.form .stem { color: var(--navy2); }
+.form .ending { color: var(--red); font-weight: 700; }
+.irregular-note {
+  background: var(--coral); padding: 10px 14px;
+  font-size: .8rem; color: var(--red); font-weight: 500;
+  border-top: 1px solid rgba(200,53,42,.12);
+}
+
+/* Schlüsselwörter */
+.keywords-card {
+  background: var(--navy2); border-radius: var(--r); padding: 16px;
+  margin-bottom: 14px;
+}
+.keywords-title {
+  font-family: 'Syne', sans-serif; font-size: .8rem; color: var(--gold);
+  margin-bottom: 10px; letter-spacing: .06em; text-transform: uppercase;
+}
+.keyword-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  background: rgba(245,197,63,.15); border: 1px solid rgba(245,197,63,.3);
+  color: var(--gold); font-size: .8rem; font-weight: 600;
+  padding: 5px 11px; border-radius: 20px;
+}
+
+/* ── QUIZ ── */
+.quiz-progress {
+  background: rgba(255,255,255,.06); border-radius: 30px;
+  height: 6px; margin-bottom: 6px; overflow: hidden;
+}
+.quiz-progress-fill {
+  height: 100%; background: var(--gold); border-radius: 30px;
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+.quiz-counter {
+  font-size: .78rem; color: rgba(255,255,255,.5);
+  margin-bottom: 18px; text-align: right;
+}
+
+.quiz-card {
+  background: var(--cream); border-radius: var(--r);
+  overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.quiz-card-top {
+  background: var(--navy2); padding: 16px;
+}
+.quiz-type-tag {
+  display: inline-block; background: var(--gold); color: var(--navy);
+  font-size: .68rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; letter-spacing: .06em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.quiz-sentence {
+  font-size: 1rem; line-height: 1.55; color: white; font-weight: 400;
+}
+.quiz-sentence em {
+  background: rgba(245,197,63,.25); color: var(--gold);
+  font-style: normal; padding: 1px 6px; border-radius: 5px;
+  font-weight: 600;
+}
+.quiz-hint {
+  font-size: .78rem; color: rgba(255,255,255,.5); margin-top: 8px;
+  font-style: italic;
+}
+
+.quiz-card-bottom { padding: 16px; }
+.quiz-input-row { display: flex; gap: 10px; align-items: center; }
+.quiz-input {
+  flex: 1; padding: 12px 14px;
+  border: 2px solid rgba(26,39,68,.15); border-radius: 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 1rem;
+  background: var(--light); color: var(--navy); outline: none;
+  transition: all .2s;
+}
+.quiz-input:focus { border-color: var(--red); background: white; }
+.quiz-input.correct { border-color: var(--mint); background: var(--mintl); }
+.quiz-input.wrong { border-color: var(--red); background: var(--coral); }
+
+.check-btn {
+  padding: 12px 18px; background: var(--red); color: white;
+  border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+  font-weight: 700; font-size: .9rem; cursor: pointer; transition: all .18s;
+  white-space: nowrap;
+}
+.check-btn:active { transform: scale(.95); }
+.check-btn.next { background: var(--navy); }
+
+.feedback {
+  margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+  font-size: .88rem; font-weight: 500; display: none;
+}
+.feedback.correct { background: var(--mintl); color: #1A7A4A; display: block; }
+.feedback.wrong   { background: var(--coral); color: var(--red); display: block; }
+
+/* Score Screen */
+.score-screen {
+  display: none; text-align: center; padding: 30px 16px;
+}
+.score-screen.visible { display: block; }
+.score-emoji { font-size: 4rem; margin-bottom: 16px; }
+.score-num {
+  font-family: 'Syne', sans-serif; font-size: 3rem; color: var(--gold);
+  line-height: 1;
+}
+.score-label { color: rgba(255,255,255,.6); margin: 6px 0 20px; }
+.restart-btn {
+  background: var(--red); color: white; border: none;
+  padding: 14px 30px; border-radius: 12px; font-size: 1rem;
+  font-family: 'DM Sans', sans-serif; font-weight: 700; cursor: pointer;
+}
+
+/* ── RÈGELN ── */
+.rule-card {
+  background: var(--cream); border-radius: var(--r); margin-bottom: 12px;
+  overflow: hidden;
+}
+.rule-header {
+  padding: 12px 16px; font-family: 'Syne', sans-serif;
+  font-size: .88rem; font-weight: 700; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  color: var(--navy);
+}
+.rule-body {
+  padding: 0 16px 14px; display: none;
+  font-size: .88rem; color: var(--navy); line-height: 1.6;
+}
+.rule-body.open { display: block; }
+.rule-chevron { transition: transform .2s; color: var(--red); font-size: 1.1rem; }
+.rule-chevron.open { transform: rotate(180deg); }
+
+.compare-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+}
+.compare-col {
+  background: var(--light); border-radius: 8px; padding: 10px;
+}
+.compare-col-title {
+  font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--red); margin-bottom: 6px;
+}
+.compare-row {
+  display: flex; justify-content: space-between;
+  font-size: .82rem; padding: 3px 0;
+  border-bottom: 1px solid rgba(26,39,68,.07);
+}
+.compare-row:last-child { border: none; }
+.pron { color: var(--slate); font-size: .75rem; }
+.form-text { font-weight: 600; color: var(--navy); }
+.form-text .e { color: var(--red); }
+
+.tip-box {
+  background: linear-gradient(135deg, #FEF9E7, #FDF2D0);
+  border-left: 3px solid var(--gold); border-radius: 8px;
+  padding: 10px 12px; margin-top: 10px; font-size: .84rem; color: var(--navy);
+}
+
+/* ── BOTTOM FAB ── */
+.fab-container {
+  position: fixed; bottom: 20px; right: 16px;
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+  z-index: 200;
+}
+.fab {
+  background: var(--red); color: white; border: none;
+  width: 52px; height: 52px; border-radius: 26px;
+  font-size: 1.3rem; cursor: pointer; box-shadow: 0 4px 16px rgba(200,53,42,.4);
+  transition: all .2s; display: flex; align-items: center; justify-content: center;
+}
+.fab:active { transform: scale(.9); }
+
+/* ── MISC ── */
+.divider {
+  height: 1px; background: rgba(255,255,255,.08);
+  margin: 20px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="app-title">⏪ El Indefinido</div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="showPage('learn')">📖 Lernen</button>
+    <button class="tab" onclick="showPage('quiz')">✏️ Quiz</button>
+    <button class="tab" onclick="showPage('rules')">📋 Regeln</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ LERNEN ══════════════════════════════ -->
+<div id="page-learn" class="page active">
+<div class="content">
+
+  <div class="mode-selector">
+    <button class="mode-btn active" onclick="setMode('regular')">Regelmäßig</button>
+    <button class="mode-btn" onclick="setMode('irregular')">Unregelmäßig</button>
+    <button class="mode-btn" onclick="setMode('keywords')">Schlüsselwörter</button>
+  </div>
+
+  <!-- REGELMÄSSIG -->
+  <div id="mode-regular">
+    <div class="section-label">Regelmäßige Verben</div>
+
+    <div class="verb-card">
+      <div class="verb-card-header">
+        <div>
+          <div class="verb-name">trabajar</div>
+          <div class="verb-translation">arbeiten · –AR Verb</div>
+        </div>
+        <div class="verb-type-badge">–AR</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="stem">trabaj</span><span class="ending">é</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="stem">trabaj</span><span class="ending">amos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="stem">trabaj</span><span class="ending">aste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="stem">trabaj</span><span class="ending">asteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="stem">trabaj</span><span class="ending">ó</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="stem">trabaj</span><span class="ending">aron</span></div></div>
+      </div>
+      <div class="irregular-note">⚠️ Akzente bei yo (–é) und él/ella (–ó) nicht vergessen!</div>
+    </div>
+
+    <div class="verb-card">
+      <div class="verb-card-header">
+        <div>
+          <div class="verb-name">viajar</div>
+          <div class="verb-translation">reisen · aus dem Stoff</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.15)">–AR</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="stem">viaj</span><span class="ending">é</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="stem">viaj</span><span class="ending">amos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="stem">viaj</span><span class="ending">aste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="stem">viaj</span><span class="ending">asteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="stem">viaj</span><span class="ending">ó</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="stem">viaj</span><span class="ending">aron</span></div></div>
+      </div>
+    </div>
+
+    <div class="verb-card">
+      <div class="verb-card-header">
+        <div>
+          <div class="verb-name">comer</div>
+          <div class="verb-translation">essen · –ER und –IR gleich!</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.15)">–ER/–IR</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="stem">com</span><span class="ending">í</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="stem">com</span><span class="ending">imos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="stem">com</span><span class="ending">iste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="stem">com</span><span class="ending">isteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="stem">com</span><span class="ending">ió</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="stem">com</span><span class="ending">ieron</span></div></div>
+      </div>
+    </div>
+
+    <div class="verb-card">
+      <div class="verb-card-header">
+        <div>
+          <div class="verb-name">escribir</div>
+          <div class="verb-translation">schreiben · gleiche Endungen wie comer</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.15)">–IR</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="stem">escrib</span><span class="ending">í</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="stem">escrib</span><span class="ending">imos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="stem">escrib</span><span class="ending">iste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="stem">escrib</span><span class="ending">isteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="stem">escrib</span><span class="ending">ió</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="stem">escrib</span><span class="ending">ieron</span></div></div>
+      </div>
+    </div>
+
+    <!-- More -AR verbs from vocab -->
+    <div class="section-label" style="margin-top:20px">Weitere Verben aus dem Stoff</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--cream);border-radius:10px;padding:12px">
+        <div style="color:var(--red);font-weight:700;font-size:.85rem;margin-bottom:6px">–AR Verben</div>
+        <div style="font-size:.82rem;color:var(--navy);line-height:1.8">
+          visitar · reservar · cenar<br>tomar · pasear · comprar<br>llamar · llegar · sacar<br>hablar · preparar · alquilar
+        </div>
+      </div>
+      <div style="background:var(--cream);border-radius:10px;padding:12px">
+        <div style="color:var(--red);font-weight:700;font-size:.85rem;margin-bottom:6px">–ER/–IR Verben</div>
+        <div style="font-size:.82rem;color:var(--navy);line-height:1.8">
+          comer · beber · volver<br>ver · salir · vivir<br>dormir · subir · pedir<br>nadar · correr · abrir
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNREGELMÄSSIG -->
+  <div id="mode-irregular" style="display:none">
+    <div class="section-label">Unregelmäßige Verben – Die MUSS-Liste</div>
+
+    <!-- SER/IR -->
+    <div class="verb-card">
+      <div class="verb-card-header" style="background:var(--navy)">
+        <div>
+          <div class="verb-name">ser / ir</div>
+          <div class="verb-translation">sein / gehen → IDENTISCHE Formen!</div>
+        </div>
+        <div class="verb-type-badge" style="background:var(--gold);color:var(--navy)">GLEICH!</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form" style="color:var(--red);font-size:1.15rem">fui</div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form" style="color:var(--red);font-size:1.15rem">fuimos</div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form" style="color:var(--red)">fuiste</div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form" style="color:var(--red)">fuisteis</div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form" style="color:var(--red)">fue</div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form" style="color:var(--red)">fueron</div></div>
+      </div>
+      <div class="irregular-note">💡 fui al hotel = ich ging ins Hotel / fui estudiante = ich war Schüler – gleiche Form!</div>
+    </div>
+
+    <!-- HACER -->
+    <div class="verb-card">
+      <div class="verb-card-header" style="background:#7D3C00">
+        <div>
+          <div class="verb-name">hacer</div>
+          <div class="verb-translation">machen / tun</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.2)">IRREG</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="ending">hice</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="ending">hicimos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="ending">hiciste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="ending">hicisteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="ending" style="color:#C0392B;font-weight:800">hizo ⚠️</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="ending">hicieron</span></div></div>
+      </div>
+      <div class="irregular-note">⚠️ 3. Person Singular: hizo (nicht hice!)</div>
+    </div>
+
+    <!-- ESTAR -->
+    <div class="verb-card">
+      <div class="verb-card-header" style="background:#1A5276">
+        <div>
+          <div class="verb-name">estar</div>
+          <div class="verb-translation">sein (Ort/Zustand)</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.2)">IRREG</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="ending">estuve</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="ending">estuvimos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="ending">estuviste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="ending">estuvisteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="ending">estuvo</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="ending">estuvieron</span></div></div>
+      </div>
+      <div class="irregular-note">💡 Stamm: estuv- · Kein Akzent!</div>
+    </div>
+
+    <!-- TENER -->
+    <div class="verb-card">
+      <div class="verb-card-header" style="background:#2D6A4F">
+        <div>
+          <div class="verb-name">tener</div>
+          <div class="verb-translation">haben</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.2)">IRREG</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="ending">tuve</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="ending">tuvimos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="ending">tuviste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="ending">tuvisteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="ending">tuvo</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="ending">tuvieron</span></div></div>
+      </div>
+      <div class="irregular-note">💡 Ähnlich wie estar: tuv- als Stamm!</div>
+    </div>
+
+    <!-- VER -->
+    <div class="verb-card">
+      <div class="verb-card-header" style="background:#6C3483">
+        <div>
+          <div class="verb-name">ver</div>
+          <div class="verb-translation">sehen</div>
+        </div>
+        <div class="verb-type-badge" style="background:rgba(255,255,255,.2)">IRREG</div>
+      </div>
+      <div class="conj-grid">
+        <div class="conj-cell"><div class="pronoun">yo</div><div class="form"><span class="ending">vi</span></div></div>
+        <div class="conj-cell"><div class="pronoun">nosotros</div><div class="form"><span class="ending">vimos</span></div></div>
+        <div class="conj-cell"><div class="pronoun">tú</div><div class="form"><span class="ending">viste</span></div></div>
+        <div class="conj-cell"><div class="pronoun">vosotros</div><div class="form"><span class="ending">visteis</span></div></div>
+        <div class="conj-cell"><div class="pronoun">él/ella</div><div class="form"><span class="ending">vio</span></div></div>
+        <div class="conj-cell"><div class="pronoun">ellos</div><div class="form"><span class="ending">vieron</span></div></div>
+      </div>
+      <div class="irregular-note">💡 Kein Akzent bei vi und vio!</div>
+    </div>
+  </div>
+
+  <!-- SCHLÜSSELWÖRTER -->
+  <div id="mode-keywords" style="display:none">
+    <div class="section-label">Wann benutze ich das Indefinido?</div>
+
+    <div style="background:var(--cream);border-radius:var(--r);padding:16px;margin-bottom:14px">
+      <div style="color:var(--red);font-family:'Syne',sans-serif;font-size:.95rem;margin-bottom:8px">✅ Wann = Indefinido</div>
+      <div style="color:var(--navy);font-size:.88rem;line-height:1.7">
+        Für <strong>abgeschlossene Handlungen</strong> in der Vergangenheit.<br>
+        Aktionen, die <strong>fertig</strong> sind. Oft hintereinander passiert.
+      </div>
+      <div style="margin-top:10px;font-size:.85rem;color:var(--navy);line-height:1.8">
+        ✅ Ayer <strong>fui</strong> al hotel.<br>
+        ✅ El año pasado <strong>viajamos</strong> a Madrid.<br>
+        ✅ <strong>Comí</strong>, <strong>pagué</strong> y <strong>salí</strong>.<br>
+        ❌ NICHT für Beschreibungen oder Hintergründe!
+      </div>
+    </div>
+
+    <div class="keywords-card">
+      <div class="keywords-title">⏰ Schlüsselwörter → Indefinido!</div>
+      <div class="keyword-chips">
+        <span class="chip">ayer</span>
+        <span class="chip">anoche</span>
+        <span class="chip">anteayer</span>
+        <span class="chip">el año pasado</span>
+        <span class="chip">la semana pasada</span>
+        <span class="chip">el lunes pasado</span>
+        <span class="chip">el mes pasado</span>
+        <span class="chip">el verano pasado</span>
+        <span class="chip">en 2020</span>
+        <span class="chip">una vez</span>
+        <span class="chip">de repente</span>
+        <span class="chip">entonces</span>
+      </div>
+    </div>
+
+    <div style="background:var(--cream);border-radius:var(--r);padding:16px;margin-bottom:14px">
+      <div style="color:var(--red);font-family:'Syne',sans-serif;font-size:.95rem;margin-bottom:10px">📝 Satzbau-Formeln</div>
+      <div style="font-size:.88rem;color:var(--navy);line-height:2">
+        <span style="color:var(--red);font-weight:700">Ayer</span> yo <span style="background:#FDECEA;padding:1px 5px;border-radius:4px;font-weight:700">fui</span> al hotel.<br>
+        <span style="color:var(--red);font-weight:700">El año pasado</span> nosotros <span style="background:#FDECEA;padding:1px 5px;border-radius:4px;font-weight:700">viajamos</span> en tren.<br>
+        <span style="color:var(--red);font-weight:700">Anoche</span> mis amigos <span style="background:#FDECEA;padding:1px 5px;border-radius:4px;font-weight:700">cenaron</span> en el restaurante.<br>
+        <span style="color:var(--red);font-weight:700">El verano pasado</span> ella <span style="background:#FDECEA;padding:1px 5px;border-radius:4px;font-weight:700">estuvo</span> en Barcelona.
+      </div>
+    </div>
+
+    <div style="background:var(--cream);border-radius:var(--r);padding:16px">
+      <div style="color:var(--red);font-family:'Syne',sans-serif;font-size:.95rem;margin-bottom:10px">🔗 Verbindungswörter für Texte</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.84rem">
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>entonces</strong> = dann
+        </div>
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>luego</strong> = danach
+        </div>
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>después</strong> = danach
+        </div>
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>al final</strong> = am Ende
+        </div>
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>primero</strong> = zuerst
+        </div>
+        <div style="background:var(--light);border-radius:7px;padding:8px;color:var(--navy)">
+          <strong>por fin</strong> = endlich
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ QUIZ ════════════════════════════════ -->
+<div id="page-quiz" class="page">
+<div class="content">
+  <div id="quiz-main">
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="qpf" style="width:0%"></div></div>
+    <div class="quiz-counter" id="qcounter">Frage 1 / 30</div>
+
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-card-top">
+        <div class="quiz-type-tag" id="q-type-tag">Regelmäßig –AR</div>
+        <div class="quiz-sentence" id="q-sentence">Laden...</div>
+        <div class="quiz-hint" id="q-hint"></div>
+      </div>
+      <div class="quiz-card-bottom">
+        <div class="quiz-input-row">
+          <input class="quiz-input" id="q-input" type="text"
+            placeholder="Form eingeben..." autocomplete="off"
+            autocorrect="off" spellcheck="false"
+            onkeydown="if(event.key==='Enter'){checkOrNext()}">
+          <button class="check-btn" id="q-btn" onclick="checkOrNext()">✓</button>
+        </div>
+        <div class="feedback" id="q-feedback"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:10px">
+      <button onclick="shuffleQuiz()" style="background:rgba(255,255,255,.08);border:none;
+        color:rgba(255,255,255,.5);padding:10px 18px;border-radius:10px;
+        font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer">
+        🔀 Neu mischen
+      </button>
+      <button onclick="skipQuestion()" style="background:rgba(255,255,255,.08);border:none;
+        color:rgba(255,255,255,.5);padding:10px 18px;border-radius:10px;
+        font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer">
+        ⏭ Überspringen
+      </button>
+    </div>
+  </div>
+
+  <div class="score-screen" id="score-screen">
+    <div class="score-emoji" id="score-emoji">🎉</div>
+    <div class="score-num" id="score-num">0/0</div>
+    <div class="score-label" id="score-label">Quiz beendet!</div>
+    <div style="margin-bottom:24px;font-size:.88rem;color:rgba(255,255,255,.5)" id="score-detail"></div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 Nochmal</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ REGELN ══════════════════════════════ -->
+<div id="page-rules" class="page">
+<div class="content">
+  <div class="section-label">Grammatik auf einen Blick</div>
+
+  <!-- Endungen Vergleich -->
+  <div class="rule-card">
+    <div class="rule-header" onclick="toggleRule(this)">
+      📊 Endungen –AR vs –ER/–IR im Vergleich
+      <span class="rule-chevron">▾</span>
+    </div>
+    <div class="rule-body">
+      <div class="compare-grid">
+        <div class="compare-col">
+          <div class="compare-col-title">–AR (trabajar)</div>
+          <div class="compare-row"><span class="pron">yo</span><span class="form-text">trabaj<span class="e">é</span></span></div>
+          <div class="compare-row"><span class="pron">tú</span><span class="form-text">trabaj<span class="e">aste</span></span></div>
+          <div class="compare-row"><span class="pron">él</span><span class="form-text">trabaj<span class="e">ó</span></span></div>
+          <div class="compare-row"><span class="pron">nos.</span><span class="form-text">trabaj<span class="e">amos</span></span></div>
+          <div class="compare-row"><span class="pron">vos.</span><span class="form-text">trabaj<span class="e">asteis</span></span></div>
+          <div class="compare-row"><span class="pron">ellos</span><span class="form-text">trabaj<span class="e">aron</span></span></div>
+        </div>
+        <div class="compare-col">
+          <div class="compare-col-title">–ER/–IR (comer)</div>
+          <div class="compare-row"><span class="pron">yo</span><span class="form-text">com<span class="e">í</span></span></div>
+          <div class="compare-row"><span class="pron">tú</span><span class="form-text">com<span class="e">iste</span></span></div>
+          <div class="compare-row"><span class="pron">él</span><span class="form-text">com<span class="e">ió</span></span></div>
+          <div class="compare-row"><span class="pron">nos.</span><span class="form-text">com<span class="e">imos</span></span></div>
+          <div class="compare-row"><span class="pron">vos.</span><span class="form-text">com<span class="e">isteis</span></span></div>
+          <div class="compare-row"><span class="pron">ellos</span><span class="form-text">com<span class="e">ieron</span></span></div>
+        </div>
+      </div>
+      <div class="tip-box">💡 –ER und –IR haben IDENTISCHE Endungen. Nur einmal lernen!</div>
+    </div>
+  </div>
+
+  <!-- SER/IR -->
+  <div class="rule-card">
+    <div class="rule-header" onclick="toggleRule(this)">
+      ⚡ SER und IR: Warum sind sie gleich?
+      <span class="rule-chevron">▾</span>
+    </div>
+    <div class="rule-body">
+      <p>Im Indefinido haben <strong>ser</strong> (sein) und <strong>ir</strong> (gehen) exakt dieselben Formen. Der Kontext macht den Sinn klar:</p>
+      <div style="margin:10px 0;background:var(--light);border-radius:8px;padding:10px;font-size:.85rem;color:var(--navy);line-height:1.9">
+        El viaje <strong style="color:var(--red)">fue</strong> fenomenal. → <em>(war = SER)</em><br>
+        Ayer <strong style="color:var(--red)">fui</strong> al hotel. → <em>(ging = IR)</em><br>
+        ¿Adónde <strong style="color:var(--red)">fuiste</strong>? → <em>(bist du gegangen? = IR)</em>
+      </div>
+      <div class="tip-box">💡 Eselsbrücke: <strong>FUI–FUISTE–FUE–FUIMOS–FUISTEIS–FUERON</strong> – nur eine Liste lernen!</div>
+    </div>
+  </div>
+
+  <!-- HACER Falle -->
+  <div class="rule-card">
+    <div class="rule-header" onclick="toggleRule(this)">
+      ⚠️ hacer: Die hizo-Falle
+      <span class="rule-chevron">▾</span>
+    </div>
+    <div class="rule-body">
+      <p>Bei <strong>hacer</strong> ändert sich die 3. Person Singular: <strong style="color:var(--red)">hizo</strong> (nicht hice!).</p>
+      <div style="margin:10px 0;font-size:.85rem;color:var(--navy);line-height:1.9;background:var(--light);border-radius:8px;padding:10px">
+        yo <strong>hice</strong> · tú <strong>hiciste</strong> · él <strong style="color:var(--red)">hizo ⚠️</strong><br>
+        nosotros <strong>hicimos</strong> · vosotros <strong>hicisteis</strong> · ellos <strong>hicieron</strong>
+      </div>
+      <div class="tip-box">💡 Warum hizo? Das c → z verhindert den falschen „k"-Laut vor –o.</div>
+    </div>
+  </div>
+
+  <!-- ESTAR/TENER -->
+  <div class="rule-card">
+    <div class="rule-header" onclick="toggleRule(this)">
+      🔗 estar und tener: Das Muster erkennen
+      <span class="rule-chevron">▾</span>
+    </div>
+    <div class="rule-body">
+      <p>Beide folgen demselben Muster – kein Akzent, neuer Stamm:</p>
+      <div style="margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--light);border-radius:8px;padding:8px;font-size:.82rem;color:var(--navy);line-height:1.8">
+          <strong style="color:#1A5276">estar</strong><br>
+          estuv<span style="color:var(--red)">e</span><br>
+          estuv<span style="color:var(--red)">iste</span><br>
+          estuv<span style="color:var(--red)">o</span><br>
+          estuv<span style="color:var(--red)">imos</span><br>
+          estuv<span style="color:var(--red)">isteis</span><br>
+          estuv<span style="color:var(--red)">ieron</span>
+        </div>
+        <div style="background:var(--light);border-radius:8px;padding:8px;font-size:.82rem;color:var(--navy);line-height:1.8">
+          <strong style="color:#2D6A4F">tener</strong><br>
+          tuv<span style="color:var(--red)">e</span><br>
+          tuv<span style="color:var(--red)">iste</span><br>
+          tuv<span style="color:var(--red)">o</span><br>
+          tuv<span style="color:var(--red)">imos</span><br>
+          tuv<span style="color:var(--red)">isteis</span><br>
+          tuv<span style="color:var(--red)">ieron</span>
+        </div>
+      </div>
+      <div class="tip-box">💡 Lern nur <strong>estuv-</strong> und <strong>tuv-</strong> als Stamm, der Rest ist gleich!</div>
+    </div>
+  </div>
+
+  <!-- Vokabeln -->
+  <div class="rule-card">
+    <div class="rule-header" onclick="toggleRule(this)">
+      📚 Vokabeln aus dem Stoff – Indefinido Formen
+      <span class="rule-chevron">▾</span>
+    </div>
+    <div class="rule-body">
+      <div style="font-size:.82rem;color:var(--navy)">
+        <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 10px;line-height:2">
+          <span style="color:var(--slate);font-size:.72rem;text-transform:uppercase;font-weight:700">Inf.</span>
+          <span style="color:var(--slate);font-size:.72rem;text-transform:uppercase;font-weight:700">yo</span>
+          <span style="color:var(--slate);font-size:.72rem;text-transform:uppercase;font-weight:700">él/ella</span>
+          <!-- AR -->
+          <span style="color:var(--slate)">viajar</span><span>viaj<strong style="color:var(--red)">é</strong></span><span>viaj<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">reservar</span><span>reserv<strong style="color:var(--red)">é</strong></span><span>reserv<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">visitar</span><span>visit<strong style="color:var(--red)">é</strong></span><span>visit<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">cenar</span><span>cen<strong style="color:var(--red)">é</strong></span><span>cen<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">tomar</span><span>tom<strong style="color:var(--red)">é</strong></span><span>tom<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">comprar</span><span>compr<strong style="color:var(--red)">é</strong></span><span>compr<strong style="color:var(--red)">ó</strong></span>
+          <span style="color:var(--slate)">llegar</span><span>lleg<strong style="color:var(--red)">ué</strong></span><span>lleg<strong style="color:var(--red)">ó</strong></span>
+          <!-- ER/IR -->
+          <span style="color:var(--slate)">comer</span><span>com<strong style="color:var(--red)">í</strong></span><span>com<strong style="color:var(--red)">ió</strong></span>
+          <span style="color:var(--slate)">beber</span><span>beb<strong style="color:var(--red)">í</strong></span><span>beb<strong style="color:var(--red)">ió</strong></span>
+          <span style="color:var(--slate)">ver</span><span><strong style="color:var(--red)">vi</strong></span><span><strong style="color:var(--red)">vio</strong></span>
+          <span style="color:var(--slate)">dormir</span><span>dorm<strong style="color:var(--red)">í</strong></span><span>durm<strong style="color:var(--red)">ió</strong></span>
+          <span style="color:var(--slate)">pedir</span><span>ped<strong style="color:var(--red)">í</strong></span><span>pid<strong style="color:var(--red)">ió</strong></span>
+          <span style="color:var(--slate)">escribir</span><span>escrib<strong style="color:var(--red)">í</strong></span><span>escrib<strong style="color:var(--red)">ió</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'quiz') initQuiz();
+}
+
+function setMode(m) {
+  ['regular','irregular','keywords'].forEach(x => {
+    document.getElementById('mode-' + x).style.display = x === m ? 'block' : 'none';
+  });
+  document.querySelectorAll('.mode-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['regular','irregular','keywords'][i] === m);
+  });
+}
+
+function toggleRule(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.rule-chevron');
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ DATA
+// ══════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  // REGULÄR -AR
+  { type: 'Regelmäßig –AR', q: 'Ayer yo _____ (viajar) a Barcelona en tren.', a: 'viajé', hint: 'yo + –AR → –é' },
+  { type: 'Regelmäßig –AR', q: 'El verano pasado nosotros _____ (viajar) a Madrid.', a: 'viajamos', hint: 'nosotros + –AR → –amos' },
+  { type: 'Regelmäßig –AR', q: '¿Tú _____ (reservar) la habitación por internet?', a: 'reservaste', hint: 'tú + –AR → –aste' },
+  { type: 'Regelmäßig –AR', q: 'María _____ (tomar) un café en la plaza.', a: 'tomó', hint: 'él/ella + –AR → –ó (mit Akzent!)' },
+  { type: 'Regelmäßig –AR', q: 'Vosotros _____ (visitar) el Parque Güell.', a: 'visitasteis', hint: 'vosotros + –AR → –asteis' },
+  { type: 'Regelmäßig –AR', q: 'Mis padres _____ (llegar) al hotel a las tres.', a: 'llegaron', hint: 'ellos + –AR → –aron' },
+  { type: 'Regelmäßig –AR', q: 'Anoche yo _____ (cenar) en un restaurante típico.', a: 'cené', hint: 'yo + –AR → –é' },
+  { type: 'Regelmäßig –AR', q: '¿Vosotros _____ (comprar) recuerdos en el mercado?', a: 'comprasteis', hint: 'vosotros + –AR → –asteis' },
+  { type: 'Regelmäßig –AR', q: 'La semana pasada ella _____ (trabajar) mucho.', a: 'trabajó', hint: 'él/ella + –AR → –ó' },
+  { type: 'Regelmäßig –AR', q: 'El año pasado yo _____ (alquilar) un apartamento.', a: 'alquilé', hint: 'yo + –AR → –é' },
+  // REGULÄR -ER/-IR
+  { type: 'Regelmäßig –ER/–IR', q: 'Ayer nosotros _____ (comer) paella en el chiringuito.', a: 'comimos', hint: 'nosotros + –ER → –imos' },
+  { type: 'Regelmäßig –ER/–IR', q: 'El año pasado yo _____ (escribir) muchas postales.', a: 'escribí', hint: 'yo + –IR → –í' },
+  { type: 'Regelmäßig –ER/–IR', q: '¿Tú _____ (beber) agua o vino en el restaurante?', a: 'bebiste', hint: 'tú + –ER → –iste' },
+  { type: 'Regelmäßig –ER/–IR', q: 'Los turistas _____ (ver) la catedral por la tarde.', a: 'vieron', hint: 'ver ist fast regelmäßig: –ER → –ieron' },
+  { type: 'Regelmäßig –ER/–IR', q: 'Ella _____ (dormir) ocho horas en el hotel.', a: 'durmió', hint: 'dormir: e→u Stammwechsel bei él/ella' },
+  { type: 'Regelmäßig –ER/–IR', q: 'El camarero _____ (pedir) el nombre del cliente.', a: 'pidió', hint: 'pedir: e→i Stammwechsel bei él/ella' },
+  { type: 'Regelmäßig –ER/–IR', q: 'Vosotros _____ (comer) en el mismo restaurante dos veces.', a: 'comisteis', hint: 'vosotros + –ER → –isteis' },
+  { type: 'Regelmäßig –ER/–IR', q: 'Mis amigos _____ (salir) a las diez de la noche.', a: 'salieron', hint: 'salir: –IR → –ieron' },
+  // UNREGELMÄSSIG: SER/IR
+  { type: 'Unregelmäßig: SER/IR', q: 'El año pasado yo _____ (ir) a Lanzarote con mi familia.', a: 'fui', hint: 'ir → fui (unregelmäßig!)' },
+  { type: 'Unregelmäßig: SER/IR', q: '¿Adónde _____ (ir) tú el verano pasado?', a: 'fuiste', hint: 'ir → fuiste' },
+  { type: 'Unregelmäßig: SER/IR', q: 'El viaje _____ (ser) increíble y muy divertido.', a: 'fue', hint: 'ser → fue (gleich wie ir!)' },
+  { type: 'Unregelmäßig: SER/IR', q: 'Nosotros _____ (ir) en avión desde Viena.', a: 'fuimos', hint: 'ir → fuimos' },
+  { type: 'Unregelmäßig: SER/IR', q: 'Los niños _____ (ir) a la playa todos los días.', a: 'fueron', hint: 'ir → fueron' },
+  { type: 'Unregelmäßig: SER/IR', q: 'Vosotros _____ (ir) al museo ayer, ¿verdad?', a: 'fuisteis', hint: 'ir → fuisteis' },
+  // UNREGELMÄSSIG: HACER
+  { type: 'Unregelmäßig: HACER', q: 'Nosotros _____ (hacer) una excursión al Parque Güell.', a: 'hicimos', hint: 'hacer → hicimos' },
+  { type: 'Unregelmäßig: HACER', q: 'Ella _____ (hacer) la maleta la noche antes.', a: 'hizo', hint: 'hacer → hizo (¡no hice!)' },
+  { type: 'Unregelmäßig: HACER', q: 'Yo _____ (hacer) muchas fotos durante el viaje.', a: 'hice', hint: 'hacer → hice' },
+  { type: 'Unregelmäßig: HACER', q: 'Los turistas _____ (hacer) cola para entrar al museo.', a: 'hicieron', hint: 'hacer → hicieron' },
+  // UNREGELMÄSSIG: ESTAR
+  { type: 'Unregelmäßig: ESTAR', q: 'Ayer yo _____ (estar) en el hotel todo el día.', a: 'estuve', hint: 'estar → estuve (kein Akzent!)' },
+  { type: 'Unregelmäßig: ESTAR', q: '¿Dónde _____ (estar) tú el sábado por la noche?', a: 'estuviste', hint: 'estar → estuviste' },
+  { type: 'Unregelmäßig: ESTAR', q: 'El año pasado nosotros _____ (estar) en España dos semanas.', a: 'estuvimos', hint: 'estar → estuvimos' },
+  { type: 'Unregelmäßig: ESTAR', q: 'Ella _____ (estar) muy contenta con el hotel.', a: 'estuvo', hint: 'estar → estuvo' },
+  { type: 'Unregelmäßig: ESTAR', q: 'Mis amigos _____ (estar) en Barcelona el mes pasado.', a: 'estuvieron', hint: 'estar → estuvieron' },
+  // UNREGELMÄSSIG: TENER
+  { type: 'Unregelmäßig: TENER', q: 'Yo no _____ (tener) tiempo para visitar el museo.', a: 'tuve', hint: 'tener → tuve' },
+  { type: 'Unregelmäßig: TENER', q: 'Mis amigos _____ (tener) un problema con la reserva.', a: 'tuvieron', hint: 'tener → tuvieron' },
+  { type: 'Unregelmäßig: TENER', q: 'El hotel _____ (tener) muchos problemas esa semana.', a: 'tuvo', hint: 'tener → tuvo' },
+  { type: 'Unregelmäßig: TENER', q: 'Nosotros _____ (tener) que cambiar de habitación.', a: 'tuvimos', hint: 'tener → tuvimos' },
+  // GEMISCHT – Kontext mit Vokabeln aus dem Stoff
+  { type: 'Gemischt – aus dem Stoff', q: 'El verano pasado yo _____ (ir) a la recepción para quejarme.', a: 'fui', hint: 'ir → fui' },
+  { type: 'Gemischt – aus dem Stoff', q: 'Ayer María _____ (reservar) una habitación doble para dos noches.', a: 'reservó', hint: '–AR, ella → –ó' },
+  { type: 'Gemischt – aus dem Stoff', q: 'El año pasado nosotros _____ (estar) en un hotel de cuatro estrellas.', a: 'estuvimos', hint: 'estar → estuvimos' },
+  { type: 'Gemischt – aus dem Stoff', q: 'Anteayer los turistas _____ (hacer) una visita al museo.', a: 'hicieron', hint: 'hacer → hicieron' },
+  { type: 'Gemischt – aus dem Stoff', q: 'La semana pasada tú _____ (ir) al supermercado a comprar comida.', a: 'fuiste', hint: 'ir → fuiste' },
+  { type: 'Gemischt – aus dem Stoff', q: 'Anoche yo _____ (tener) que llamar a la recepción del hotel.', a: 'tuve', hint: 'tener → tuve' },
+  { type: 'Gemischt – aus dem Stoff', q: 'El año pasado mis padres _____ (viajar) a España en tren.', a: 'viajaron', hint: '–AR, ellos → –aron' },
+  { type: 'Gemischt – aus dem Stoff', q: 'Ayer vosotros _____ (cenar) en un restaurante típico andaluz.', a: 'cenasteis', hint: '–AR, vosotros → –asteis' },
+  { type: 'Gemischt – aus dem Stoff', q: 'El verano pasado ella _____ (ser) la guía turística del grupo.', a: 'fue', hint: 'ser → fue (gleich wie ir!)' },
+  { type: 'Gemischt – aus dem Stoff', q: 'La semana pasada yo _____ (escribir) una carta desde el hotel.', a: 'escribí', hint: '–IR, yo → –í' },
+  { type: 'Gemischt – aus dem Stoff', q: '¿Vosotros _____ (ver) la catedral durante la excursión?', a: 'visteis', hint: 'ver → visteis (vos.)' },
+  { type: 'Gemischt – aus dem Stoff', q: 'Mis amigos _____ (hacer) cola una hora para comprar las entradas.', a: 'hicieron', hint: 'hacer → hicieron' },
+];
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ LOGIC
+// ══════════════════════════════════════════════════════════════
+let qList = [], qIdx = 0, score = 0, answered = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initQuiz() {
+  qList = shuffle([...QUESTIONS]);
+  qIdx = 0; score = 0;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('score-screen').classList.remove('visible');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (qIdx >= qList.length) { showScore(); return; }
+  const q = qList[qIdx];
+  answered = false;
+
+  document.getElementById('qpf').style.width = (qIdx / qList.length * 100) + '%';
+  document.getElementById('qcounter').textContent = `Frage ${qIdx + 1} / ${qList.length}`;
+
+  const tag = document.getElementById('q-type-tag');
+  tag.textContent = q.type;
+  const tagColors = {
+    'Regelmäßig –AR': '#C8352A',
+    'Regelmäßig –ER/–IR': '#7D3C00',
+    'Unregelmäßig: SER/IR': '#1A2744',
+    'Unregelmäßig: HACER': '#7D3C00',
+    'Unregelmäßig: ESTAR': '#1A5276',
+    'Unregelmäßig: TENER': '#2D6A4F',
+    'Gemischt – aus dem Stoff': '#6C3483',
+  };
+  tag.style.background = tagColors[q.type] || '#C8352A';
+  tag.style.color = 'white';
+
+  // Format sentence: ___ becomes highlighted blank
+  const formatted = q.q.replace('_____', '<em>_____</em>');
+  document.getElementById('q-sentence').innerHTML = formatted;
+  document.getElementById('q-hint').textContent = '';
+
+  const input = document.getElementById('q-input');
+  input.value = '';
+  input.className = 'quiz-input';
+  input.disabled = false;
+  input.placeholder = 'Form eingeben...';
+
+  document.getElementById('q-btn').textContent = '✓';
+  document.getElementById('q-btn').className = 'check-btn';
+  document.getElementById('q-feedback').className = 'feedback';
+
+  setTimeout(() => input.focus(), 100);
+}
+
+function normalise(s) {
+  return s.trim().toLowerCase()
+    .replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u').replace(/ü/g,'u').replace(/ñ/g,'n');
+}
+
+function checkOrNext() {
+  if (answered) { qIdx++; loadQuestion(); return; }
+
+  const q = qList[qIdx];
+  const val = document.getElementById('q-input').value;
+  const input = document.getElementById('q-input');
+  const fb = document.getElementById('q-feedback');
+  const btn = document.getElementById('q-btn');
+
+  const isCorrect = normalise(val) === normalise(q.a);
+  answered = true;
+  input.disabled = true;
+
+  if (isCorrect) {
+    score++;
+    input.className = 'quiz-input correct';
+    input.value = q.a;
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Richtig! ' + (q.hint || '');
+  } else {
+    input.className = 'quiz-input wrong';
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `❌ Falsch. Richtig: <strong>${q.a}</strong> — ${q.hint || ''}`;
+  }
+
+  btn.textContent = qIdx + 1 < qList.length ? 'Weiter →' : 'Ergebnis';
+  btn.className = 'check-btn next';
+}
+
+function skipQuestion() {
+  if (answered) return;
+  answered = true;
+  const q = qList[qIdx];
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback wrong';
+  fb.innerHTML = `⏭ Übersprungen. Antwort: <strong>${q.a}</strong> — ${q.hint || ''}`;
+  document.getElementById('q-btn').textContent = qIdx + 1 < qList.length ? 'Weiter →' : 'Ergebnis';
+  document.getElementById('q-btn').className = 'check-btn next';
+  document.getElementById('q-input').disabled = true;
+}
+
+function shuffleQuiz() {
+  initQuiz();
+}
+
+function showScore() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const ss = document.getElementById('score-screen');
+  ss.classList.add('visible');
+  const pct = Math.round(score / qList.length * 100);
+  document.getElementById('score-num').textContent = score + ' / ' + qList.length;
+  document.getElementById('score-label').textContent = pct + '% richtig';
+  let emoji = '😅', msg = 'Üben hilft – los geht\'s!';
+  if (pct >= 90) { emoji = '🏆'; msg = '¡Excelente! Einser-Material!'; }
+  else if (pct >= 75) { emoji = '🎉'; msg = '¡Muy bien! Fast perfekt!'; }
+  else if (pct >= 60) { emoji = '💪'; msg = '¡Bien! Noch ein bisschen üben.'; }
+  else if (pct >= 45) { emoji = '📖'; msg = 'Schau nochmal in den Lernteil!'; }
+  document.getElementById('score-emoji').textContent = emoji;
+  document.getElementById('score-detail').textContent = msg;
+}
+
+function restartQuiz() {
+  initQuiz();
+}
+
+// Init
+initQuiz();
+</script>
+</body>
+</html>
